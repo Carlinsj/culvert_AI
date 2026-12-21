@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Route 209 · Culvert AI</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/route209.css">
+</head>
+<body>
+  <header class="header"><a class="brand" href="/">CA <span>Culvert AI<small>FIELD REVIEW WORKSPACE</small></span></a><nav aria-label="Application"><a href="/">Predictions</a><a href="/route209.html" aria-current="page">Route 209</a></nav><span class="scope">Ulster County, NY</span></header>
+  <div class="intro"><div><p class="eyebrow">COMPARE. VERIFY. IMPROVE.</p><h1>Route 209 predictions</h1><p id="coverage">Loading sealed predictions…</p></div><div class="intro-actions"><button id="fitRoute">Fit route</button><button id="addPoint" class="primary" aria-pressed="false">+ Add missed point</button></div></div>
+  <div id="message" role="status" aria-live="polite">Loading route…</div>
+  <main>
+    <aside class="queue" aria-label="Route prediction queue">
+      <div class="filters"><label>Prediction version<select id="model"><option value="physical">48-feature RF · Terrain + drainage</option><option value="v7">V7 · Historical comparison</option><option value="v10">V10 · Aerial + terrain baseline</option><option value="review" disabled>Feedback-trained model · pending</option></select></label>
+        <div class="pair"><label>Inspection budget<select id="budget"><option value="25">Top 25</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="150">Top 150</option><option value="200">Top 200</option><option value="250" selected>Top 250</option><option value="300">Top 300</option><option value="500">Top 500</option><option value="750">Top 750</option><option value="all">Full route</option></select></label><label>Review status<select id="status"><option value="all">All sites</option><option value="unreviewed">Unreviewed</option><option value="confirmed_culvert">Confirmed</option><option value="no_culvert">Rejected</option><option value="uncertain">Uncertain</option><option value="manual">Added points</option></select></label></div>
+      </div>
+      <div id="counts" class="counts"></div>
+      <div class="queue-heading"><h2>Inspection queue</h2><span id="shown"></span></div><div id="sites" class="sites"></div>
+      <details class="section"><summary>Compare with the other team</summary><p>Import their CSV (latitude, longitude) or point GeoJSON. Matching measures location agreement within 20 m, not accuracy.</p><label>Team predictions<input id="teamFile" type="file" accept=".json,.geojson,.csv"></label><p id="comparison"></p><button id="clearTeam">Clear comparison</button></details>
+      <details class="section" id="precisionAudit" hidden><summary>Recall and inspection workload</summary><p>Retrospective matches against 42 Route 209 inventory records. Deferred sites are still available in earlier prediction layers.</p><ul id="precisionComparison"></ul><label>Candidate ID<input id="precisionAuditId" placeholder="Paste a candidate ID"></label><button type="button" id="precisionAuditFind">Look up decision</button><p id="precisionAuditResult" role="status"></p><button type="button" id="precisionAuditDownload">Download retained and deferred decisions</button></details>
+      <details class="section"><summary>Export predictions</summary><p>Include the same route extent, budget, model version and 20 m tolerance in your comparison.</p><div class="pair"><button id="exportCsv">Current view CSV</button><button id="exportGeojson">Current GeoJSON</button></div><a href="/data/route209/baseline.geojson" download="route209_sealed_baseline.geojson">Download full sealed baseline</a><a href="/data/route209/predictions.csv" download="route209_predictions.csv">Download all predictions + feature measurements</a></details>
+      <details class="section" open><summary>Learning from your reviews</summary><p id="training">No feedback-trained model yet.</p><button id="retrain">Retry / update model</button><p class="muted">Confirmations and field-verified absences train a new version. Uncertain reviews and imagery-only rejections are excluded. The sealed baseline stays available.</p></details>
+      <details class="section"><summary>Reviewer access</summary><p>Enter the deployment's reviewer token to save and load reviews. It stays in memory for this visit.</p><label>Access token<input id="token" type="password" autocomplete="off"></label><button id="unlock">Load saved reviews</button></details>
+      <details class="section"><summary>Data coverage &amp; model limits</summary><div id="provenance"></div><p>Scores rank inspection priorities; they are not calibrated probabilities. Independent Route 209 accuracy is not established.</p></details>
+    </aside>
+    <section class="map-panel" aria-label="Route 209 map"><div id="map"></div><div id="mapFailure" hidden>Map tiles are unavailable. The queue, coordinates, reviews and exports still work.</div><div class="map-options"><label><input type="checkbox" id="aerialMap"> NYS aerial basemap</label></div><div class="legend"><span><i class="unreviewed"></i>Unreviewed</span><span><i class="confirmed_culvert"></i>Confirmed</span><span><i class="no_culvert"></i>Rejected</span><span><i class="uncertain"></i>Uncertain</span><span><i class="team"></i>Other team</span></div></section>
+    <aside id="detail" class="detail" aria-label="Selected site" hidden><button id="closeDetail" class="close" aria-label="Close site details">×</button><p class="eyebrow" id="siteEyebrow"></p><h2 id="siteTitle"></h2><p id="coordinates"></p><div id="evidence"></div><div id="previews" class="previews"></div>
+      <form id="reviewForm"><h3 id="reviewHeading">Review this prediction</h3><div id="manualCoordinates" class="pair" hidden><label>Latitude<input id="latitude" type="number" step="any" min="-90" max="90"></label><label>Longitude<input id="longitude" type="number" step="any" min="-180" max="180"></label></div>
+        <fieldset><legend>Decision</legend><label><input type="radio" name="decision" value="confirmed_culvert" required> Confirm culvert</label><label><input type="radio" name="decision" value="no_culvert"> Reject prediction</label><label><input type="radio" name="decision" value="uncertain"> Uncertain / revisit</label></fieldset>
+        <label>Evidence basis<select id="basis" required><option value="">Choose evidence</option><option value="field">Field inspection</option><option value="imagery">Imagery review</option></select></label><p class="muted">A hidden inlet may not appear in imagery. An imagery-only rejection is saved for review but does not become a negative training label.</p>
+        <label>Reviewer<input id="reviewer" required maxlength="120" autocomplete="name"></label><label>Evidence / notes<textarea id="notes" required maxlength="2000" rows="3" placeholder="What supports your decision?"></textarea></label><label>Photo or record reference<input id="photo" maxlength="500" placeholder="Optional reference"></label>
+        <button id="saveReview" type="submit" class="primary">Save review &amp; update model</button><p id="reviewMessage" role="status"></p>
+      </form><details><summary>All measured features</summary><dl id="featureTable"></dl></details>
+    </aside>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script type="module" src="/route209.js"></script>
+</body></html>

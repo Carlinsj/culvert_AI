@@ -75,6 +75,26 @@ recommendations to reach retrospective 70% recall. This is a coverage diagnostic
 not a promoted model; the original RF remains first and selected by default. See
 the [v6 report](../reports/experiments/final_physical_optimization_20261019/REPORT.md).
 
+## False-Positive Analysis (2026-11-01)
+
+The header's **False-Positive Analysis** workspace is a staging-only diagnostic
+for the frozen v7 NY214/NY28 queue. Choose ALL, NY214, or NY28 and a saved budget,
+then compare the original frozen ordering with predictions retained or filtered by
+the conservative physical-reliability gate. Checkboxes independently show the
+original, retained, and filtered layers. Popups retain the original rank and score,
+physical evidence, audit status, and an explicit filtering reason. Recorded
+culverts are displayed only after filtering to calculate matched and missed sites.
+
+The filter is label-free and removes only three terrain-only internal probes that
+lack both a usable road profile and explicit crossing geometry. It leaves the
+frozen RF, candidate coordinates, raw records, inventory, and production behavior
+unchanged. On these already exposed development corridors, the original ranking
+first reaches 22/31 at 119 sites; the filtered ordering first reaches 22/31 at 116.
+The 50–60-site goal is unsupported, and the route-grouped logistic suppressor is
+rejected. Prefer the existing 125-site queue operationally pending independent
+complete-corridor validation. See the
+[full audit and comparison](../reports/experiments/v7_false_positive_analysis_20261101/REPORT.md).
+
 ## Physical-discovery comparison (2026-10-16)
 
 Advanced → Analysis settings → **Small drainage + adaptive sites** uses a separate

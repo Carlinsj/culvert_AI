@@ -1,5 +1,17 @@
 # Culvert AI
 
+## Route 209 review workflow
+
+The deployable **Route 209** tab (`/route209.html`) provides 1,046 ranked physical
+hypotheses across 62.9 km of the available Ulster corridor, persistent confirm /
+reject / uncertain reviews, added points, team-file comparison, and versioned
+feedback retraining. The default uses the compatible 48-feature terrain RF.
+The initial package has no usable Route 209 aerial contexts; the supplied
+Vexcel Corning archive does not overlap this road. Cloud persistence, a training
+worker and deployment still require configuration. See
+[Route 209 setup, limits and verification](docs/route209_review.md).
+
+
 A local research workspace for finding and ranking potential culvert locations.
 The current geographic data covers an Ulster County, New York pilot, not all of
 New York State. Arbitrary road IDs are supported by the inference code; geographic
@@ -11,6 +23,78 @@ deployed automatically.
 
 Recommendations require field verification. Scores are uncalibrated ranking
 signals, not probabilities. No 70% accuracy or precision claim is validated.
+
+## V7 false-positive suppression analysis — 2026-11-01
+
+The exact frozen-v7 queue first reaches the 22/31 development recall floor at
+119 recommendations; it retrieves only 11/31 at 60. A label-free physical
+reliability gate removes three terrain-only probes whose road profiles are
+unavailable and which have no explicit crossing geometry. The compressed queue
+first reaches 22/31 at 116 sites, so the desired 50–60-site queue is not
+supported.
+
+All 101 unmatched top-125 sites were audited on confirmed-complete NY214/NY28
+coverage. The experimental route-grouped logistic suppressor is rejected (0.387
+out-of-fold ROC AUC), and frozen v7 remains preferred pending genuinely
+independent complete-route validation. The staging **False-Positive Analysis**
+workspace shows retained and filtered sites, physical evidence, filtering
+reasons, and verified versus uncertain retrospective audit classes. See the
+[full report](reports/experiments/v7_false_positive_analysis_20261101/REPORT.md).
+
+These routes are development-exposed. No frozen model, production setting,
+candidate coordinate, inventory record, or raw candidate was changed.
+
+## V7 frozen independent-validation checkpoint — 2026-10-31
+
+V7.1 is now frozen as the retained experimental physical candidate generator.
+On the previously exposed NY214 and NY28 development routes it retrieves **24/31
+at 125 physical sites (77.4%)** and **26/31 at 142 sites (83.9%)**. V8's complete
+match set is a strict subset of v7, while v9 adds 14 physical sites without
+recovering another recorded culvert. No new model is being developed at this
+stage.
+
+The checkpoint records the full candidate, grouping, feature, DEM, frozen-RF,
+and matching specification plus SHA-256 hashes and an exact replay verifier. A
+two-phase validation command now generates and seals predictions before it can
+load a complete withheld inventory. The research Actual vs Predicted view
+defaults to v7 at 125 sites on the surveyed development routes. See the
+[checkpoint](reports/experiments/v7_frozen_validation_checkpoint_20261031/CHECKPOINT.md),
+[five-miss analysis](reports/experiments/v7_frozen_validation_checkpoint_20261031/MISS_ANALYSIS.md),
+[independent-validation protocol](reports/experiments/v7_frozen_validation_checkpoint_20261031/INDEPENDENT_VALIDATION_PROTOCOL.md),
+and [professor brief](reports/experiments/v7_frozen_validation_checkpoint_20261031/PROFESSOR_BRIEF.md).
+
+These are retrospective development results, not an independent 70% claim. No
+production setting or frozen model changed.
+
+## V7/v8 evidence combination v9 — 2026-10-31
+
+The controlled v9 overlap audit finds that v8's complete 23-match set is a
+strict subset of v7: 23 culverts are shared, three are v7-only, none is v8-only,
+and five are missed by both. A label-free v7-anchored union attaches compatible
+v8 evidence without moving v7 sites and retains 14 separate v8-only hypotheses,
+but its 156 sites still cover only the same **26/31** as v7's 142 sites.
+
+The naïve frozen-RF union is worse than v7 below 142 sites. A v7-prefix-preserving
+queue avoids losses but adds no match, so v7 remains the retained experimental
+generator. Staging Actual vs Predicted now exposes v7, v8, and v9 on the sealed
+31-record surveyed-route denominator. See the
+[v9 report](reports/experiments/v7_v8_combined_v9_20261031/REPORT.md).
+
+## Vexcel terrain transfer v8 — 2026-10-31
+
+The controlled v8 experiment uses four bounded 15 cm Corning DTM windows to
+measure which drainage signals survive at 0.5, 1, and 3 m, then applies the same
+physical-scale rules to official NYS 1 m terrain over NY214 and NY28. The sealed
+GROUPED population raises the v4 ceiling from **20/31 at 117 sites** to **23/31
+at 130 sites**. With the unchanged frozen RF, the identical 117-site budget
+retrieves **21/31**, and 125 recommendations retrieve **23/31**.
+
+This is development-exposed evidence, not independent validation, and the prior
+v7 population remains stronger at full coverage (26/31 at 142 sites). The 1 m
+flow family and physical grouping are retained for experimental comparison;
+the ungrouped combined queue is rejected. Production and frozen models are
+unchanged. See the
+[v8 report](reports/experiments/vexcel_terrain_transfer_v8/REPORT.md).
 
 ## Physical crossing recovery v7 — 2026-10-20
 

@@ -79,6 +79,21 @@ def test_v7_surveyed_route_comparison_uses_sealed_31_record_denominator():
     assert result["model"]["full_population"] == 142
 
 
+def test_v8_and_v9_are_available_as_development_exposed_surveyed_overlays():
+    models = {item["id"]: item for item in options()["models"]}
+    assert models["v8"]["sites"] == 130
+    assert models["v9"]["sites"] == 156
+    v8 = compare(
+        {"selection": "surveyed", "model": "v8", "budget": 130, "tolerance_m": 20}
+    )
+    v9 = compare(
+        {"selection": "surveyed", "model": "v9", "budget": 142, "tolerance_m": 20}
+    )
+    assert (v8["matched"], v8["active_actual"]) == (23, 31)
+    assert (v9["matched"], v9["active_actual"]) == (26, 31)
+    assert v9["model"]["full_population"] == 156
+
+
 def test_performance_payload_separates_equal_budget_from_full_population():
     result = benchmark_payload()
     assert result["budgets"]["1000"]["existing_baseline_rf"]["matches"] == 123

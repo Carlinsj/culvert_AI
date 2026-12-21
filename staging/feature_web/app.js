@@ -1,6 +1,9 @@
 import {WARNING,shownSites,endpoint,priority,priorityColor,measurement,evidenceLines,exportedSites,formattedDistance,SUPPORTED_AREAS,roadOptions,roadLabel,oneToOneMatches} from './core.js';
 import {attachRuler} from './ruler.js';
 import {setupComparison} from './comparison.js';
+import {setupFalsePositiveAnalysis} from './false-positive.js';
+import {setupAerial} from './aerial.js';
+import {setupRegion8Review} from './review.js';
 
 const $=id=>document.getElementById(id),L=window.L;
 if(!L)throw Error('Leaflet failed to load. Check the network connection required for the research map.');
@@ -213,13 +216,17 @@ map.on('resize',()=>{if(browsing)fitAreaOverview();});
 for(const id of ['mode','policy','grouping','radius','latitude','longitude'])$(id).onchange=()=>{if(id==='latitude'||id==='longitude')$('areaSelect').value='custom';$('status').textContent='Settings changed. Select Show sites to apply.';};
 $('export').onclick=()=>{if(!data||browsing)return;const payload=exportedSites(data,$('budget').value,notes,$('roadFilter').value);const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/geo+json'}));const a=document.createElement('a');a.href=url;a.download='experimental-feature-sites.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 const comparison=setupComparison(map,L);
+const falsePositive=setupFalsePositiveAnalysis(map,L);
+const aerial=setupAerial(map,L);
+const review=setupRegion8Review(map,L);
 function setWorkspace(name){
   activeWorkspace=name;
+  aerial.hide();review.hide();$('aerialWorkspace').hidden=name!=='aerial';$('reviewWorkspace').hidden=name!=='review';
   for(const button of document.querySelectorAll('[data-workspace]'))button.setAttribute('aria-pressed',String(button.dataset.workspace===name));
   for(const panel of document.querySelectorAll('.prediction-workspace'))panel.hidden=name!=='predictions'||panel.id==='performancePanel';
-  $('comparisonWorkspace').hidden=name!=='comparison';$('modelPerformanceWorkspace').hidden=name!=='performance';
-  if(name==='predictions'){comparison.hide();$('locate').hidden=false;$('measure').hidden=false;if(data&&!browsing)render();else browseAreas();}
-  else{++requestNumber;analysisController?.abort();inventory.clearLayers();matchLines.clearLayers();map.removeLayer(inventory);map.removeLayer(matchLines);map.removeLayer(areaOverview);roads.clearLayers();area.clearLayers();spacing.clearLayers();for(const group of groups.values())group.clearLayers();$('detail').hidden=true;$('locate').hidden=true;$('measure').hidden=name==='performance';if(name==='comparison')comparison.show();else{comparison.hide();comparison.showPerformance();$('mapSummary').textContent='Model performance · retrospective 847-record benchmark';}}
+  $('comparisonWorkspace').hidden=name!=='comparison';$('falsePositiveWorkspace').hidden=name!=='false-positive';$('modelPerformanceWorkspace').hidden=name!=='performance';
+  if(name==='predictions'){comparison.hide();falsePositive.hide();$('locate').hidden=false;$('measure').hidden=false;if(data&&!browsing)render();else browseAreas();}
+  else{++requestNumber;analysisController?.abort();inventory.clearLayers();matchLines.clearLayers();map.removeLayer(inventory);map.removeLayer(matchLines);map.removeLayer(areaOverview);roads.clearLayers();area.clearLayers();spacing.clearLayers();for(const group of groups.values())group.clearLayers();$('detail').hidden=true;$('locate').hidden=true;$('measure').hidden=['performance','review'].includes(name);comparison.hide();falsePositive.hide();if(name==='comparison')comparison.show();else if(name==='false-positive')falsePositive.show();else if(name==='aerial')aerial.show();else if(name==='review')review.show();else{comparison.showPerformance();$('mapSummary').textContent='Model performance · retrospective 847-record benchmark';}}
 }
 for(const button of document.querySelectorAll('[data-workspace]'))button.onclick=()=>setWorkspace(button.dataset.workspace);
 fetch('/api/research/anti-saturation').then(async response=>{const result=await response.json();if(response.ok){benchmark=result;if(data&&!browsing)renderInventory();}}).catch(()=>{});

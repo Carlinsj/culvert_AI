@@ -10,6 +10,13 @@ const requiredFiles = [
   "web/styles.css",
   "web/app.js",
   "web/product-core.js",
+  "web/route209.html",
+  "web/route209.css",
+  "web/route209.js",
+  "web/route209-core.js",
+  "web/data/route209/baseline.geojson",
+  "web/data/route209/roads.geojson",
+  "api/route209.js",
   "web/data/supported-areas.json",
   "web/data/findings.geojson",
   "web/data/route_count_source.geojson.gz",
@@ -47,6 +54,11 @@ if (routeCountSource.type !== "FeatureCollection" || !Array.isArray(routeCountSo
 }
 
 const summary = JSON.parse(readFileSync(path.join(root, "web/data/summary.json"), "utf8"));
+const route209 = JSON.parse(readFileSync(path.join(root, "web/data/route209/baseline.geojson"), "utf8"));
+if (route209.type !== "FeatureCollection" || !route209.features?.length || !route209.metadata?.baseline_id || route209.metadata.inventory_used_for_generation !== false) {
+  throw new Error("Route 209 needs a nonempty, sealed, inventory-free prediction package.");
+}
+if (new Set(route209.features.map(f => f.properties.site_id)).size !== route209.features.length) throw new Error("Route 209 site IDs must be unique.");
 if (!Number.isFinite(Number(summary.rows))) {
   throw new Error("web/data/summary.json must include a numeric rows value.");
 }
@@ -70,6 +82,7 @@ await Promise.all([
   import("../api/route-count.js"),
   import("../api/cron/retrain.js"),
   import("../api/summary.js"),
+  import("../api/route209.js"),
 ]);
 
 console.log("Verified Vercel API handlers import cleanly.");

@@ -1,0 +1,16 @@
+services:
+  culvert-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    image: culvert-ai:test
+    container_name: culvert-ai-test
+    ports:
+      - "127.0.0.1:8096:8096"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+      - ./reports:/app/reports:ro
+      - ./output:/app/output
+    restart: unless-stopped

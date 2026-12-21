@@ -1,0 +1,34 @@
+{
+  "workbook": "Small Culverts R8 as of 2026.11.24.xlsx",
+  "workbook_sha256": "b34dcb30ee1e29b58807e9ff271b28b3e8d3ce929b5846fbf8c99a7065bc5b19",
+  "inventory_rows": 3350,
+  "coordinate_valid": 3350,
+  "identity_unresolved": 1108,
+  "matching_road": 990,
+  "dem_center": 3313,
+  "local_aerial_30m": 52,
+  "local_aerial_100m": 51,
+  "eligible_dem_windows": 47,
+  "usable_30m": 47,
+  "usable_100m": 47,
+  "paired_assets": 47,
+  "representation_eligible": 34,
+  "excluded_route209_or_1km": 13,
+  "terrain_resolution_m": 10,
+  "terrain_layers": [
+    "dem_projected",
+    "dem_conditioned",
+    "flow_accumulation_cells",
+    "upstream_area_m2",
+    "road_mask",
+    "mapped_water_mask"
+  ],
+  "crs": "EPSG:32618",
+  "input_crs": "EPSG:26918",
+  "files": {
+    "inventory_positive_corpus.parquet": "7264c1a888c5aff80532ebaa876442a7dd292766ead453958867dd7019924766",
+    "images.npy": "4b65fc85de553c2784c7551ef4a8f09e8e4cd9fd3eefed5478e80d20be0a4be9",
+    "terrain.npy": "a1306b764b56cec81eace50ede25618ab1e7621c64578af5769871341db5ff9d",
+    "imagery/patch_manifest.csv": "14f4a211a88c090b467a95bf3964ae08ff37075fa511ae29049043100dc548f0"
+  }
+}

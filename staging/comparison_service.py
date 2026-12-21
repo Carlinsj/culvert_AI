@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
@@ -21,6 +20,8 @@ V4 = ROOT / "reports/experiments/physical_ranker_v4_20261019"
 V5 = ROOT / "reports/experiments/baseline_preserving_v5_20261019"
 V6 = ROOT / "reports/experiments/final_physical_optimization_20261019"
 V7 = ROOT / "reports/experiments/v7_physical_crossings_final_20261020"
+V8 = ROOT / "reports/experiments/vexcel_terrain_transfer_v8"
+V9 = ROOT / "reports/experiments/v7_v8_combined_v9_20261031"
 SURVEYED_V4 = ROOT / "reports/experiments/surveyed_route_supervision_v4_20261020"
 
 AREAS = {
@@ -58,7 +59,25 @@ MODELS = {
         "path": V7 / "ranked_v7_frozen_rf.parquet",
         "version": "physical-crossings-v7.1-development",
     },
+    "v8": {
+        "label": "v8 transferred 1 m terrain · 130 sites · surveyed routes",
+        "path": V8 / "ranked_grouped_frozen_rf.parquet",
+        "version": "vexcel-terrain-transfer-v8-development",
+    },
+    "v9": {
+        "label": "v9 v7-anchored evidence union · 156 sites · surveyed routes",
+        "path": V9 / "ranked_v9_sites.parquet",
+        "version": "physical-crossings-v9-development",
+    },
 }
+V10 = ROOT / "reports/experiments/aerial_culvert_classifier_v10/ranked_v10_oof.parquet"
+if V10.exists():
+    MODELS['v10'] = {
+        'label': 'Aerial Imagery + Terrain (v10) · route-held-out diagnostic',
+        'path': V10,
+        'version': 'aerial-terrain-v10.1-experimental',
+    }
+SURVEYED_MODELS = {"v7", "v8", "v9", "v10"}
 
 
 def _bool(value) -> bool:
@@ -192,7 +211,7 @@ def _surveyed_scope(payload: dict):
         if selected.empty or segments.empty:
             raise ValueError("Choose NY214 or NY28 for the v7 surveyed-route comparison.")
         return selected, segments.geometry.buffer(100).union_all(), f"Surveyed {route} intervals"
-    raise ValueError("v7 is available only for the complete surveyed-route selection or NY214/NY28.")
+        raise ValueError("Surveyed-route models are available only for the complete selection or NY214/NY28.")
 
 
 def compare(payload: dict) -> dict:
@@ -205,12 +224,12 @@ def compare(payload: dict) -> dict:
         tolerance = float(payload.get("tolerance_m", 20))
     except (TypeError, ValueError) as error:
         raise ValueError("Budget and tolerance must be numeric.") from error
-    if budget not in {25, 50, 75, 100, 117, 119, 125, 142, 150, 200, 250, 500, 1000, 5000, 10000, 13065}:
+    if budget not in {25, 50, 75, 100, 117, 119, 125, 130, 142, 150, 156, 200, 250, 500, 1000, 5000, 10000, 13065}:
         raise ValueError("Choose a supported inspection budget.")
     if tolerance not in {5, 10, 15, 20, 25, 50}:
         raise ValueError("Choose a supported matching tolerance.")
 
-    if model == "v7":
+    if model in SURVEYED_MODELS:
         actual, area, label = _surveyed_scope(payload)
         actual_total, supported_total, outside_total = 31, 31, 0
     else:
@@ -235,6 +254,7 @@ def compare(payload: dict) -> dict:
 
     actual_columns = ["record_id", "source_excel_row", "Region", "Route", "Team", "Culvert ID", "query_success", "x_m", "y_m", "match_status", "matched_prediction_id", "match_distance_m"]
     prediction_columns = ["candidate_id", "physical_site_id", "road_id", "road_name", "route_id", "proposal_kind", "candidate_source", "support_sources", "physical_evidence", "member_physical_evidence", "local_profile_dip_20m", "negative_tpi_9x9_m", "negative_tpi_15x15_m", "upstream_area_at_link_m2", "crossing_angle_degrees", "global_rank", "existing_rf_score", "model_score", "score_RF", "score_HGB", "score_v3", "research_priority", "member_count", "x_m", "y_m", "match_status", "matched_record_id", "match_distance_m"]
+    prediction_columns += ['original_v7_rank', 'experimental_rank', 'image_score', 'terrain_score', 'combined_score', 'score_scope']
     distances = matched.distance_m.to_numpy(float)
     bounds_frame = pd.concat([actual[["geometry"]], shown[["geometry"]]], ignore_index=True)
     bounds = None
@@ -242,7 +262,7 @@ def compare(payload: dict) -> dict:
         bounds_geo = gpd.GeoDataFrame(bounds_frame, geometry="geometry", crs=32618).to_crs(4326).total_bounds
         bounds = [float(value) for value in bounds_geo]
     support = gpd.GeoDataFrame(geometry=[], crs=32618)
-    if model == "v7" and len(shown):
+    if model in {"v7", "v9"} and len(shown):
         keys = set(shown.get("drainage_path_identity", pd.Series(dtype=str)).dropna().astype(str))
         support = v7_supporting_links().loc[
             v7_supporting_links().link_key.astype(str).isin(keys)
@@ -269,5 +289,5 @@ def compare(payload: dict) -> dict:
         "actuals": geojson(actual, actual_columns),
         "predictions": geojson(shown, prediction_columns),
         "supporting_evidence": geojson(support, ["link_key", "upstream_area_m2"]),
-        "notice": "Retrospective, development-exposed comparison. v7 inventory coordinates were used only after candidate sealing. Unmatched predictions are unverified, not false positives.",
+        "notice": ("V10 uses route-held-out image heads on previously exposed development routes. Historical RF exposure remains. New-road performance is unverified. " if model == 'v10' else "") + "Retrospective, development-exposed surveyed-route comparison. Inventory coordinates were used only after candidate sealing. Unmatched predictions are unverified, not false positives.",
     }

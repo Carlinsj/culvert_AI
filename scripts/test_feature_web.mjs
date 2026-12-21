@@ -84,6 +84,20 @@ test('dedicated comparison and performance workflows expose the required control
   assert.match(comparison,/Full population is not a Top-K result/);
   assert.match(comparison,/v5_baseline_preserving/);
   assert.match(comparison,/v6_compact_physical/);
+  assert.match(comparison,/comparisonModel'\)\.value='v7'/);
+  assert.match(comparison,/comparisonLocation'\)\.value='surveyed'/);
+  assert.match(comparison,/comparisonBudget'\)\.value='125'/);
+  assert.match(comparison,/\['baseline_rf','v3','v4','v5','v6','v7','v8','v9','v10'\]/);
+  assert.doesNotMatch(comparison,/comparisonModel'\)\.value==='v7'\?'119'/);
+});
+test('false-positive analysis is a separate staging-only diagnostic workspace',()=>{
+  const html=fs.readFileSync('staging/feature_web/index.html','utf8'),app=fs.readFileSync('staging/feature_web/app.js','utf8'),analysis=fs.readFileSync('staging/feature_web/false-positive.js','utf8');
+  assert.match(html,/data-workspace="false-positive"/);assert.match(html,/id="falsePositiveWorkspace"/);
+  for(const id of ['fpRoute','fpBudget','fpShowOriginal','fpShowRetained','fpShowFiltered','fpMetrics'])assert.match(html,new RegExp('id="'+id+'"'));
+  assert.match(app,/setupFalsePositiveAnalysis/);assert.match(analysis,/\/api\/research\/false-positive-analysis/);
+  assert.match(app,/if\(name==='predictions'\)\{comparison\.hide\(\);falsePositive\.hide\(\)/);
+  assert.match(analysis,/filtering reason/i);assert.match(analysis,/verified unmatched/i);assert.match(analysis,/uncertain unmatched/i);
+  assert.match(analysis,/original full-queue outcome/i);assert.match(analysis,/verified unmatched filtered/i);assert.match(analysis,/invalid \/ poorly aligned filtered/i);
 });
 test('actual-vs-predicted defaults,legend,and budgets are explicit',()=>{
   const html=fs.readFileSync('staging/feature_web/index.html','utf8');

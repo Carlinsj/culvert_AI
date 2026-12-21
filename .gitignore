@@ -47,3 +47,8 @@ tmp/
 
 data/incoming_nysdot/
 data/processed/nysdot/
+data/imagery/
+data/route209/
+
+# Generated local Kubernetes configuration (contains an absolute workstation path)
+kubernetes/kind-config.generated.yaml

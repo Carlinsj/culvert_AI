@@ -1,0 +1,24 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.cache
+node_modules
+tmp
+
+# Large and protected runtime data are mounted read-only for local tests.
+artifacts
+data
+models
+reports
+output
+outputs
+
+*.zip
+*.tar
+*.tar.gz
+*.part
+.DS_Store
