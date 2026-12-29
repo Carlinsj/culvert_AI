@@ -1,0 +1,2 @@
+# Install into the local project environment only for V11 CPU inference/tests.
+torch==2.7.1

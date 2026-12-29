@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: culvert-ai
+  labels:
+    app: culvert-ai
+    environment: local-scaling-test
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: culvert-ai
+  template:
+    metadata:
+      labels:
+        app: culvert-ai
+        environment: local-scaling-test
+    spec:
+      containers:
+        - name: culvert-ai
+          image: culvert-ai:test
+          imagePullPolicy: Never
+          ports:
+            - name: web
+              containerPort: 8096
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: web
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 3
+          volumeMounts:
+            - name: artifacts
+              mountPath: /app/artifacts
+              readOnly: true
+            - name: data
+              mountPath: /app/data
+              readOnly: true
+            - name: models
+              mountPath: /app/models
+              readOnly: true
+            - name: reports
+              mountPath: /app/reports
+              readOnly: true
+            - name: output
+              mountPath: /app/output
+      volumes:
+        - name: artifacts
+          hostPath:
+            path: /workspace/artifacts
+            type: Directory
+        - name: data
+          hostPath:
+            path: /workspace/data
+            type: Directory
+        - name: models
+          hostPath:
+            path: /workspace/models
+            type: Directory
+        - name: reports
+          hostPath:
+            path: /workspace/reports
+            type: Directory
+        - name: output
+          hostPath:
+            path: /workspace/output
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: culvert-ai
+  labels:
+    app: culvert-ai
+spec:
+  selector:
+    app: culvert-ai
+  ports:
+    - name: web
+      port: 80
+      targetPort: web
+  type: ClusterIP

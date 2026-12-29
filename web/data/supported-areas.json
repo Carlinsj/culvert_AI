@@ -1,23 +1,12 @@
 {
-  "description": "Explore roads within the currently loaded road and terrain coverage.",
+  "description": "Ranked inspection sites in Ulster County and nearby areas of New York.",
   "areas": [
-    {
-      "name": "Rock Ledge Ln",
-      "latitude": 41.88051899999999,
-      "longitude": -74.110507,
-      "radius_m": 4800
-    },
-    {
-      "name": "Beech Hill Rd",
-      "latitude": 42.02063900000001,
-      "longitude": -74.765347,
-      "radius_m": 4800
-    },
-    {
-      "name": "Braden Rd",
-      "latitude": 41.71952300000001,
-      "longitude": -74.519277,
-      "radius_m": 4800
-    }
+    {"id":"kerhonkson","name":"Kerhonkson","roads":"US 209 & NY 55","latitude":41.777,"longitude":-74.296,"radius_m":4800},
+    {"id":"kingston","name":"Kingston","roads":"NY 28 & US 209","latitude":41.9672478,"longitude":-74.0682934,"radius_m":4800},
+    {"id":"highland","name":"Highland","roads":"US 9W & NY 55","latitude":41.707,"longitude":-73.952,"radius_m":4800},
+    {"id":"rock","name":"Rock Ledge Ln","roads":"US 209 & Atwood Rd","latitude":41.880519,"longitude":-74.110507,"radius_m":4800},
+    {"id":"beaver","name":"Beaver Kill","roads":"NY 212 & Mink Hollow Rd","latitude":42.07647,"longitude":-74.207172,"radius_m":4800},
+    {"id":"braden","name":"Braden Rd","roads":"NY 52 & Mountain Dale Rd","latitude":41.719523,"longitude":-74.519277,"radius_m":4800},
+    {"id":"beech","name":"Beech Hill Rd","roads":"County Rd 54 & Shin Creek Rd","latitude":42.020639,"longitude":-74.765347,"radius_m":4800}
   ]
 }

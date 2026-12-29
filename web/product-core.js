@@ -36,6 +36,7 @@ export function safeExportRows(features, observations = new Map()) {
     const observation = observations.get(String(props.physical_site_id));
     return {
       global_rank: Number(props.global_rank),
+      ...(props.county_rank ? {county_rank:props.county_rank} : {}),
       route: props.road_name || props.route_id || "",
       latitude: Number(props.latitude),
       longitude: Number(props.longitude),
@@ -71,14 +72,15 @@ export function exportGeoJson(features, observations = new Map()) {
 
 export function explanationLines(properties = {}) {
   const lines = [];
-  if (Number.isFinite(Number(properties.distance_to_nearest_stream_m)) && Number(properties.distance_to_nearest_stream_m) <= 60) lines.push("Mapped stream information is close to the road location.");
+  if (properties.distance_to_nearest_stream_m != null && Number.isFinite(Number(properties.distance_to_nearest_stream_m)) && Number(properties.distance_to_nearest_stream_m) <= 60) lines.push("Mapped stream information is close to the road location.");
   if (Number(properties.route_low_point_score) > 0.5 || Number(properties.dem_culvert_terrain_score) > 0.5) lines.push("Terrain measurements indicate a local low-point pattern.");
-  if (Number.isFinite(Number(properties.local_road_stream_separation_m)) && Number(properties.local_road_stream_separation_m) <= 40) lines.push("Road and drainage geometry are locally close together.");
-  if (Number(properties.route_local_rank) <= 10) lines.push("This location ranks strongly among sites on the same road.");
-  return lines.length ? lines : ["The combined road, terrain, drainage, and hydrologic measurements produced a strong inspection rank."];
+  if (properties.local_road_stream_separation_m != null && Number.isFinite(Number(properties.local_road_stream_separation_m)) && Number(properties.local_road_stream_separation_m) <= 40) lines.push("Road and drainage geometry are locally close together.");
+  if (Number(properties.route_local_rank) > 0 && Number(properties.route_local_rank) <= 10) lines.push("This location ranks strongly among sites on the same road.");
+  return lines.length ? lines : ["The model ranked this site using road, terrain and drainage measurements. Check both sides of the road for a crossing."];
 }
 
 function numberOrBlank(value) {
+  if (value == null || value === "") return "";
   const number = Number(value);
   return Number.isFinite(number) ? number : "";
 }

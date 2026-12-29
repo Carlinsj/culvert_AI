@@ -1,0 +1,49 @@
+{
+  "signature": "a0d5ee6c8b9facaa34056a3e",
+  "path": "/Users/Carli/culvert_AI/data/v11/inventory_positive/imagery/patches/677dcfa7042710e3ad8e57e9_30m.tif",
+  "sha256": "e167789282cfdead35479e906ee171ca260473fdbef78b2a26a1e6b27abbbfdf",
+  "requested_side_m": 30,
+  "actual_side_m": 30.022860045720094,
+  "crs": "EPSG:32618",
+  "transform": [
+    0.15240030480060962,
+    0.0,
+    547055.6462696295,
+    0.0,
+    -0.15240030480060962,
+    4662024.881846648
+  ],
+  "bounds": [
+    547055.6462696295,
+    4661994.858986602,
+    547085.6691296753,
+    4662024.881846648
+  ],
+  "resolution_m": 0.15240030480060962,
+  "width": 197,
+  "height": 197,
+  "bands": 4,
+  "source_ids": [
+    "b1e1d1fca6e9beadef5aafbd"
+  ],
+  "source_urls": [
+    "https://gisdata.ny.gov/ortho/nysdop11/ulster/spcs/tiles/e_05101192_06_12600_4bd_2025.zip"
+  ],
+  "acquisition_years": [
+    2025
+  ],
+  "is_rendered": false,
+  "multispectral": true,
+  "valid_fraction": 1.0,
+  "band_standard_deviation": [
+    47.07989406079528,
+    41.64961788040695,
+    39.849114334796354,
+    34.824616919621256
+  ],
+  "usable": true,
+  "status": "ready",
+  "quality_limitations": "No automatic cloud, shadow, canopy or inlet-visibility certification",
+  "resampling": "bilinear",
+  "center_roundtrip_error_m": 0.0
+}

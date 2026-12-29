@@ -1,0 +1,35 @@
+{
+  "review": {
+    "development_batches": [
+      {
+        "corridors": "reports/experiments/surveyed_route_supervision_v4_20261020/surveyed_route_segments.parquet",
+        "probes": "reports/experiments/surveyed_route_supervision_v4_20261020/internal_terrain_measurement_probes.parquet"
+      }
+    ],
+    "extra_cached_imagery_roots": [],
+    "per_complete_interval": 6,
+    "minimum_visit_spacing_m": 100,
+    "retrospective_routes": ["US209"],
+    "reserved_independent_routes": []
+  },
+  "future_experiment": {
+    "enabled": false,
+    "design": "fixed random forest vs histogram gradient boosting on identical verified rows and shared physical features",
+    "minimum_distinct_verified_anchor_positives": 80,
+    "minimum_distinct_verified_anchor_negatives": 80,
+    "minimum_labeled_development_intervals": 4,
+    "minimum_labeled_development_roads": 3,
+    "minimum_training_sites_per_class_per_fold": 20,
+    "group_by": "canonical_road",
+    "split": "leave one road out; purge training sites within 1000 m of any held proposal and any shared physical crossing identity; fit preprocessing on train only",
+    "minimum_reserved_independent_roads": 1,
+    "independent_protocol": "Certify and register complete untouched corridors before accessing their outcomes. Freeze candidate IDs, split, features and models before unsealing. Exclude all reserved roads from acquisition and development.",
+    "budgets": [50, 100, 200, 250, 500, "all"],
+    "matching_m": 20,
+    "seed": 209,
+    "random_forest": {"n_estimators": 200, "min_samples_leaf": 5, "class_weight": "balanced"},
+    "hist_gradient_boosting": {"max_iter": 100, "max_leaf_nodes": 7, "min_samples_leaf": 8, "l2_regularization": 5, "early_stopping": false},
+    "shared_feature_contract": "Use existing inference-only physical features, validate both generators have a common measured schema before fitting, never use inventory proximity, review metadata, coordinates or outcomes as inputs. Audit missingness by generator.",
+    "metrics": "AP and verified false positives on eligible labels, plus inventory recall at fixed budgets on complete corridors; report generator strata and exposed Route 209 separately."
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "schema":"v11-config-1", "architecture":"compact_two_context_v1", "seed":20261114,
+ "epochs":40, "batch_size":16, "patience":6, "minimum_delta":0.001,
+ "optimizers":{"adamw":{"lr":0.001,"weight_decay":0.01},"sgd":{"lr":0.01,"momentum":0.9,"weight_decay":0.001}},
+ "scheduler":"cosine", "precision":"bf16_if_supported", "cpu_threads":2,
+ "augmentation":{"horizontal_flip":true,"vertical_flip":true,"brightness_jitter":0.1},
+ "selection":"highest minimum held-route average precision, ties favor adamw; exposed development only",
+ "pu":{"enabled":false,"reason":"Inventory-dependent unlabeled selection and unknown class prevalence make nnPU assumptions unjustified"},
+ "include_rf":false, "allow_synthetic":false
+}

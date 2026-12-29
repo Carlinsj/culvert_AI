@@ -16,7 +16,7 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self, status, payload, content_type="application/json"):
         body = (
             json.dumps(payload, allow_nan=False).encode()
-            if content_type == "application/json"
+            if content_type == "application/json" and not isinstance(payload, bytes)
             else payload
         )
         self.send_response(status)

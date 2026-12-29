@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { isAuthorizedBearer, requireFeedbackWriteAuth } from "../api/_lib/auth.js";
 import { loadRouteCountCollection, buildRouteCountReport } from "../api/_lib/route-count.js";
+import route209Handler from "../api/route209.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -49,6 +50,8 @@ const startupModelStatus = runProductCommand("status").catch((error) => {
 async function handleRequest(request, response) {
   try {
     const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+
+    if (url.pathname === "/api/route209") return await route209Handler(request, response);
 
     if (url.pathname === "/api/health" && request.method === "GET") {
       await sendJson(response, await healthPayload());

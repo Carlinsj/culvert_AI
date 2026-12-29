@@ -1,0 +1,91 @@
+{
+  "job": "adamw_NY28",
+  "epoch": 7,
+  "complete": true,
+  "history": [
+    {
+      "epoch": 1,
+      "weighted_train_loss": 0.9861808102958056,
+      "validation": {
+        "average_precision": 0.31875198967924934,
+        "roc_auc": 0.4354066985645933,
+        "log_loss": 0.6895015867659716,
+        "brier": 0.24817227597514765
+      },
+      "learning_rate": 0.001,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 2,
+      "weighted_train_loss": 0.9808991612220297,
+      "validation": {
+        "average_precision": 0.20997721396881583,
+        "roc_auc": 0.4338118022328549,
+        "log_loss": 0.6577443931842459,
+        "brier": 0.23237148297521745
+      },
+      "learning_rate": 0.000998458666866564,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 3,
+      "weighted_train_loss": 0.9771349089486259,
+      "validation": {
+        "average_precision": 0.21681196646303966,
+        "roc_auc": 0.47368421052631576,
+        "log_loss": 0.6430744726455961,
+        "brier": 0.22509180015593935
+      },
+      "learning_rate": 0.0009938441702975688,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 4,
+      "weighted_train_loss": 0.9886922763318432,
+      "validation": {
+        "average_precision": 0.22982680880860057,
+        "roc_auc": 0.5422647527910687,
+        "log_loss": 0.649754144128936,
+        "brier": 0.22840774983196208
+      },
+      "learning_rate": 0.0009861849601988382,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 5,
+      "weighted_train_loss": 0.9637870204691984,
+      "validation": {
+        "average_precision": 0.20700744228756915,
+        "roc_auc": 0.5757575757575757,
+        "log_loss": 0.6495599917219814,
+        "brier": 0.22831742498985363
+      },
+      "learning_rate": 0.0009755282581475767,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 6,
+      "weighted_train_loss": 0.9643819307794377,
+      "validation": {
+        "average_precision": 0.20944058026548829,
+        "roc_auc": 0.5917065390749601,
+        "log_loss": 0.6442236849404374,
+        "brier": 0.22568024659157568
+      },
+      "learning_rate": 0.0009619397662556432,
+      "precision": "bf16"
+    },
+    {
+      "epoch": 7,
+      "weighted_train_loss": 0.9619141245374874,
+      "validation": {
+        "average_precision": 0.2129576259090778,
+        "roc_auc": 0.6156299840510366,
+        "log_loss": 0.6367659045074404,
+        "brier": 0.22200145583356853
+      },
+      "learning_rate": 0.0009455032620941838,
+      "precision": "bf16"
+    }
+  ]
+}
