@@ -1,72 +1,272 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Find and inspect potential culvert locations near you.">
-  <title>Culvert AI</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <a class="skip-link" href="#nearbyPanel">Skip to nearby sites</a>
-  <div id="map" aria-label="Map of potential culvert locations"></div>
-
-  <header class="map-header">
-    <button class="brand" id="homeButton" aria-label="Return to Culvert AI map"><span class="brand-mark">CA</span><span><strong>Culvert AI</strong><small>Field inspection map</small></span></button>
-    <div class="coordinate-search">
-      <label class="sr-only" for="coordinateInput">Search latitude and longitude</label>
-      <input id="coordinateInput" placeholder="Search coordinates: 41.75, -74.10" inputmode="decimal">
-      <button id="coordinateSearch" aria-label="Search coordinates">Search</button>
-    </div>
-    <nav aria-label="Application"><button class="header-link active" data-view="map" title="Find and explore potential sites">Map</button><a class="header-link" href="/route209.html">Route 209</a><button class="header-link" data-view="field" title="Record what you find during an inspection">Field checks</button><button class="header-link" data-view="about">About</button></nav>
-    <div id="modelPill" class="model-pill checking">Checking model…</div>
-  </header>
-
-  <main>
-    <aside id="nearbyPanel" class="nearby-panel" aria-live="polite">
-      <div class="panel-grip" aria-hidden="true"></div>
-      <div class="panel-heading"><div><p class="eyebrow">NEARBY INSPECTION SITES</p><h1>Potential culverts near you</h1></div><button id="collapsePanel" class="icon-button" aria-label="Collapse nearby sites">×</button></div>
-
-      <section id="welcomeState" class="welcome-state">
-        <div class="location-symbol" aria-hidden="true">◎</div>
-        <h2>Start with your location</h2>
-        <p>See ranked potential culvert locations on roads nearby. Your location is used only to select the area to analyze.</p>
-        <button id="useLocation" class="primary-action"><span aria-hidden="true">⌖</span> Use my location</button>
-        <button id="chooseOnMap" class="text-action">Or choose a point on the map</button>
-        <button id="browseSupportedAreas" class="text-action">Explore supported areas</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Explore ranked culvert inspection sites in Ulster County and nearby areas of New York."
+    />
+    <title>Culvert AI · Explore inspection sites</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#coordinateInput">Skip to area search</a>
+    <header class="map-header">
+      <button class="brand" id="homeButton" aria-label="Culvert AI home">
+        <svg
+          width="38"
+          height="38"
+          viewBox="0 0 40 40"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2.6"
+        >
+          <path d="M3 12h34M5 25v-8h30v8M11 25a9 9 0 0 1 18 0" />
+          <path stroke="#7cdec1" d="M4 29q4-3 8 0t8 0 8 0 8 0M4 34q4-3 8 0t8 0 8 0 8 0" /></svg
+        >Culvert AI
+      </button>
+      <nav aria-label="Application">
+        <button class="header-link active" data-view="map">Explore</button>
+        <a class="header-link" href="/route209.html">Route 209</a>
+        <button class="header-link" data-view="field">Field checks</button>
+        <button class="header-link" data-view="about">Help</button>
+      </nav>
+      <span class="scope">Ulster County &amp; vicinity, NY</span>
+    </header>
+    <main>
+      <aside id="nearbyPanel" class="nearby-panel" aria-label="Inspection areas and results">
+        <section id="supportedState">
+          <div class="intro">
+            <p class="eyebrow">CULVERT INSPECTION MAP</p>
+            <h1>Choose an area</h1>
+            <p id="supportedMessage">Select an area to see ranked sites, or pick a point on the map.</p>
+            <form id="searchForm" class="coordinate-search" role="search">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <label class="sr-only" for="coordinateInput"
+                >Search areas, routes or latitude, longitude</label
+              >
+              <input
+                type="search"
+                id="coordinateInput"
+                placeholder="Area, route or coordinates"
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button id="coordinateSearch" aria-label="Search" type="submit">Go</button>
+            </form>
+            <div class="quick-actions">
+              <button id="useLocation">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="8" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M12 0v5m0 14v5M0 12h5m14 0h5" /></svg
+                >Use my location
+              </button>
+              <button id="chooseOnMap">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.8" /></svg
+                >Pick on map
+              </button>
+            </div>
+          </div>
+          <p id="notice" class="hidden" role="status"></p>
+          <div class="section-line">
+            <h2>Available areas</h2>
+            <span id="areaCount" aria-live="polite"></span>
+          </div>
+          <div id="supportedAreaList"><p class="note">Loading areas…</p></div>
+          <a class="route-card" href="/route209.html" id="routeLink"
+            ><span class="shield">209</span
+            ><span
+              ><strong>US Route 209 study corridor</strong
+              ><small>Review and export route predictions</small></span
+            ><span aria-hidden="true">→</span></a
+          >
+          <div class="note" id="modelPill">Saved predictions · Field verification required</div>
+        </section>
+        <section id="loadingState" class="loading-state hidden">
+          <button class="back" data-back>← All areas</button>
+          <div class="spinner" aria-hidden="true"></div>
+          <div role="status">
+            <strong></strong>
+            <p></p>
+          </div>
+        </section>
+        <section id="resultsState" class="results-state hidden">
+          <div class="toolbar">
+            <button class="back" data-back>← All areas</button>
+            <button id="recenterButton" class="quiet-button">Fit map</button>
+          </div>
+          <div class="area-summary">
+            <h1 id="areaTitle" tabindex="-1">Selected area</h1>
+            <p id="areaMeta"></p>
+            <label class="radius-control"
+              >Search radius<select id="radiusSelect">
+                <option value="1600">1 mile</option>
+                <option value="4800" selected>3 miles</option>
+                <option value="8000">5 miles</option>
+                <option value="16000">10 miles</option>
+              </select></label
+            >
+            <p id="sourceNote"></p>
+            <button id="liveSearch" class="quiet-button hidden">Run live analysis here</button>
+          </div>
+          <div class="result-toolbar">
+            <div id="limitTabs" class="limit-tabs" role="group" aria-label="Number of sites">
+              <button data-limit="25" aria-pressed="true">Top 25</button
+              ><button data-limit="50" aria-pressed="false">Top 50</button
+              ><button data-limit="all" aria-pressed="false">All</button>
+            </div>
+            <button
+              id="exportMenu"
+              class="quiet-button"
+              aria-expanded="false"
+              aria-controls="exportPopover"
+            >
+              Export ↓
+            </button>
+            <div id="exportPopover" class="export-popover hidden">
+              <button id="exportCsv">All results · CSV</button
+              ><button id="exportGeoJson">All results · GeoJSON</button>
+            </div>
+          </div>
+          <p id="resultCount" role="status"></p>
+          <div id="siteList" class="site-list"></div>
+        </section>
+        <button id="collapsePanel" class="icon-button" aria-label="Expand map" title="Expand map">
+          ‹
+        </button>
+      </aside>
+      <section class="map-frame" aria-label="Inspection map">
+        <div id="map" aria-label="Map of potential culvert locations"></div>
+        <button id="openPanel" class="map-action hidden">Show areas</button>
+        <button id="fitAreas" class="map-action" aria-label="Show all areas on map">All areas</button>
+        <p id="mapMessage" class="hidden" role="status"></p>
+        <div class="map-legend hidden">
+          <strong>Priority</strong><span><i class="high"></i>High</span
+          ><span><i class="medium"></i>Medium</span><span><i class="lower"></i>Lower</span>
+        </div>
+        <div id="selection" class="hidden">
+          <div id="pinLabel" aria-live="polite">Pick a point on the map</div>
+          <button id="analyzeHere" class="hidden">Analyze this area</button
+          ><button id="cancelSelection">Cancel</button>
+        </div>
       </section>
-
-      <section id="loadingState" class="loading-state hidden">
-        <div class="spinner" aria-hidden="true"></div><div><strong>Finding nearby potential culverts</strong><p>Analyzing roads, terrain, and drainage around this location.</p></div>
-        <ol><li>Preparing nearby roads</li><li>Analyzing terrain and drainage</li><li>Ranking inspection sites</li></ol>
-      </section>
-
-      <section id="resultsState" class="results-state hidden">
-        <p class="result-count" role="note">Recommendations require field verification.</p>
-        <div class="area-summary"><div><strong id="areaTitle">Current area</strong><span id="areaMeta"></span></div><button id="recenterButton" class="quiet-button">Recenter</button></div>
-        <label class="radius-control">Search radius<select id="radiusSelect"><option value="1600">1 mile</option><option value="4800" selected>3 miles</option><option value="8000">5 miles</option><option value="16000">10 miles</option></select></label>
-        <div class="result-toolbar"><div id="limitTabs" class="limit-tabs"><button class="active" data-limit="25">Top 25</button><button data-limit="50">Top 50</button><button data-limit="all">All</button></div><button id="exportMenu" class="quiet-button">Export</button></div>
-        <p id="resultCount" class="result-count"></p>
-        <div id="siteList" class="site-list"></div>
-      </section>
-
-      <section id="errorState" class="error-state hidden" role="alert"><strong id="errorTitle"></strong><p id="errorText"></p><button id="showSupportedAreas" class="primary-action hidden">Show supported areas</button><button id="retryLocation" class="text-action">Try my location again</button><details id="errorDetails" class="hidden"><summary>Technical details</summary><pre></pre></details></section>
-      <section id="supportedState" class="welcome-state hidden"><h2>Explore a supported area</h2><p id="supportedMessage">Choose a road area covered by our current road and terrain data.</p><div id="supportedAreaList"></div><button id="supportedLocation" class="text-action">Return to my location</button></section>
+    </main>
+    <aside id="detailSheet" class="detail-sheet hidden" aria-label="Site details" aria-live="polite">
+      <button id="closeDetails" class="icon-button" aria-label="Close site details">×</button>
+      <div id="detailContent"></div>
     </aside>
-
-    <button id="openPanel" class="open-panel hidden">Nearby sites <span id="openPanelCount"></span></button>
-    <button id="locationButton" class="map-action location-action"><span aria-hidden="true">⌖</span><span>Use my location</span></button>
-    <button id="analyzeHere" class="map-action analyze-here hidden">Analyze this area</button>
-    <div class="map-legend"><strong>Priority</strong><span><i class="high"></i>High</span><span><i class="medium"></i>Medium</span><span><i class="lower"></i>Lower</span><span><i class="located"></i>Your location</span></div>
-  </main>
-
-  <aside id="detailSheet" class="detail-sheet hidden" aria-live="polite"><button id="closeDetails" class="icon-button" aria-label="Close site details">×</button><div id="detailContent"></div></aside>
-
-  <section id="fieldView" class="overlay-view hidden" aria-labelledby="fieldTitle"><div class="overlay-card field-card"><button class="icon-button close-overlay" aria-label="Close Field view">×</button><p class="eyebrow">FIELD MODE</p><h1 id="fieldTitle">Record a field check</h1><p class="intro">Select a nearby site and save what you observe. Field results remain separate from the frozen model.</p><label class="site-picker">Inspection site<select id="fieldSiteSelect"></select></label><div id="fieldSiteSummary" class="field-site-summary"></div><form id="fieldForm"><fieldset><legend>Culvert found?</legend><div class="choice-row"><label><input type="radio" name="status" value="confirmed_culvert" required><span>Yes</span></label><label><input type="radio" name="status" value="no_culvert"><span>No</span></label><label><input type="radio" name="status" value="uncertain"><span>Uncertain</span></label></div></fieldset><div class="form-grid"><label>Inspector name<input name="inspector_name" autocomplete="name"></label><label>Inspection date<input name="inspection_date" type="date"></label><label>Actual latitude<input name="latitude" type="number" step="any"></label><label>Actual longitude<input name="longitude" type="number" step="any"></label><label>Drainage visible<select name="drainage_visible"><option value="">Not recorded</option><option>Yes</option><option>No</option><option>Uncertain</option></select></label><label>Road crossing confirmed<select name="crossing_confirmed"><option value="">Not recorded</option><option>Yes</option><option>No</option><option>Uncertain</option></select></label><label class="wide">Photo/file reference<input name="photo_reference"></label><label class="wide">Notes<textarea name="notes" rows="3"></textarea></label></div><div id="fieldMessage" aria-live="polite"></div><button class="primary-action" type="submit">Save field result</button></form></div></section>
-
-  <section id="aboutView" class="overlay-view hidden" aria-labelledby="aboutTitle"><div class="overlay-card about-card"><button class="icon-button close-overlay" aria-label="Close About view">×</button><p class="eyebrow">ABOUT CULVERT AI</p><h1 id="aboutTitle">A map for planning field inspections</h1><p>Find potential culvert locations and choose where to inspect first.</p><p><strong>Map</strong> lets you explore nearby sites. <strong>Field checks</strong> lets you record whether you found a culvert, add notes, and save your inspection.</p><div class="about-callout"><span>Recommendations require field verification.</span></div></div></section>
-
-  <div id="exportPopover" class="export-popover hidden"><button id="exportCsv">Download CSV</button><button id="exportGeoJson">Download GeoJSON</button></div>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script type="module" src="/app.js"></script>
-</body>
+    <section id="fieldView" class="overlay-view hidden" aria-labelledby="fieldTitle">
+      <div class="overlay-card field-card">
+        <button class="icon-button close-overlay" aria-label="Close Field view">×</button>
+        <p class="eyebrow">FIELD MODE</p>
+        <h1 id="fieldTitle">Record a field check</h1>
+        <p class="intro">
+          Select a nearby site and save what you observe. Your observations remain separate from the
+          model.
+        </p>
+        <label class="site-picker">Inspection site<select id="fieldSiteSelect"></select></label>
+        <div id="fieldSiteSummary" class="field-site-summary"></div>
+        <form id="fieldForm">
+          <fieldset>
+            <legend>Culvert found?</legend>
+            <div class="choice-row">
+              <label
+                ><input type="radio" name="status" value="confirmed_culvert" required /><span
+                  >Yes</span
+                ></label
+              ><label><input type="radio" name="status" value="no_culvert" /><span>No</span></label
+              ><label><input type="radio" name="status" value="uncertain" /><span>Uncertain</span></label>
+            </div>
+          </fieldset>
+          <div class="form-grid">
+            <label>Inspector name<input name="inspector_name" autocomplete="name" /></label
+            ><label>Inspection date<input name="inspection_date" type="date" /></label
+            ><label>Actual latitude<input name="latitude" type="number" step="any" /></label
+            ><label>Actual longitude<input name="longitude" type="number" step="any" /></label
+            ><label
+              >Drainage visible<select name="drainage_visible">
+                <option value="">Not recorded</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>Uncertain</option>
+              </select></label
+            ><label
+              >Road crossing confirmed<select name="crossing_confirmed">
+                <option value="">Not recorded</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>Uncertain</option>
+              </select></label
+            ><label class="wide">Photo/file reference<input name="photo_reference" /></label
+            ><label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+          </div>
+          <label class="site-picker hidden" id="tokenRow"
+            >Inspector access token<input type="password" autocomplete="off" id="accessToken"
+          /></label>
+          <div id="fieldMessage" aria-live="polite"></div>
+          <button class="primary-action" type="submit">Save field result</button>
+        </form>
+      </div>
+    </section>
+    <section id="aboutView" class="overlay-view hidden" aria-labelledby="aboutTitle">
+      <div class="overlay-card about-card">
+        <button class="icon-button close-overlay" aria-label="Close help">×</button>
+        <p class="eyebrow">USING CULVERT AI</p>
+        <h1 id="aboutTitle">Plan an inspection</h1>
+        <p>
+          <strong>Start with an area.</strong> Choose a name or a matching map pin to see the first 25
+          sites. Use Top 50 or All to see more. The deployed map includes the first 250 saved predictions
+          per area. Review the <a href="/route209.html">Route 209 corridor</a> separately.
+        </p>
+        <p>
+          <strong>Find another location.</strong> Enter coordinates such as 41.88, -74.11, tap the map or
+          share your location. On the hosted map these searches filter a separate county dataset by
+          distance. Coverage and rankings can differ from the listed areas.
+        </p>
+        <p>
+          <strong>Inspect a site.</strong> Open a ranked row or marker for coordinates and supporting
+          evidence. Rankings guide fieldwork. They do not confirm a culvert. Field checks on the hosted
+          map require authorized access.
+        </p>
+        <button class="primary-action close-overlay">Back to the map</button>
+      </div>
+    </section>
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
 </html>

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Route 209 · Culvert AI</title><link rel="icon" href="data:,">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/route209.css">
 </head>
 <body>
-  <header class="header"><a class="brand" href="/">CA <span>Culvert AI<small>FIELD REVIEW WORKSPACE</small></span></a><nav aria-label="Application"><a href="/">Predictions</a><a href="/route209.html" aria-current="page">Route 209</a></nav><span class="scope">Ulster County, NY</span></header>
-  <div class="intro"><div><p class="eyebrow">COMPARE. VERIFY. IMPROVE.</p><h1>Route 209 predictions</h1><p id="coverage">Loading sealed predictions…</p></div><div class="intro-actions"><button id="fitRoute">Fit route</button><button id="addPoint" class="primary" aria-pressed="false">+ Add missed point</button></div></div>
+  <header class="header"><a class="brand" href="/">CA <span>Culvert AI<small>FIELD REVIEW WORKSPACE</small></span></a><nav aria-label="Application"><a href="/">← All areas</a><a href="/route209.html" aria-current="page">Route 209</a></nav><span class="scope">Ulster County, NY</span></header>
+  <div class="intro"><div><p class="eyebrow">ULSTER COUNTY, NY</p><h1>Route 209 predictions</h1><p id="coverage">Loading predictions…</p></div><div class="intro-actions"><button id="fitRoute">Fit route</button><button id="addPoint" class="primary" aria-pressed="false">+ Add missed point</button></div></div>
   <div id="message" role="status" aria-live="polite">Loading route…</div>
   <main>
     <aside class="queue" aria-label="Route prediction queue">
@@ -34,5 +34,5 @@
       </form><details><summary>All measured features</summary><dl id="featureTable"></dl></details>
     </aside>
   </main>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script type="module" src="/route209.js"></script>
+  <script src="/vendor/leaflet/leaflet.js"></script><script type="module" src="/route209.js"></script>
 </body></html>

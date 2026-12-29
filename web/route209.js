@@ -10,8 +10,22 @@ async function api(action,body){const response=await fetch(`/api/route209?action
 
 async function initialize(){
   try{
-    const payload=await api("state");const baselineResponse=await fetch(payload.baseline_url);if(!baselineResponse.ok)throw new Error("Route 209 baseline could not load.");state.data=await baselineResponse.json();state.training=payload.training;
+    // The sealed route is usable even when the optional review store is offline.
+    const [payload, baselineResponse] = await Promise.all([
+      api("state").catch(() => ({persistence:"unavailable", training:{status:"unavailable"}})),
+      fetch("/data/route209/baseline.geojson"),
+    ]);
+    if(!baselineResponse.ok) throw new Error("Route 209 predictions could not load.");
+    state.data=await baselineResponse.json();
+    state.training=payload.training;
+    const readOnly = payload.persistence === "unavailable";
+    for(const id of ["addPoint","reviewForm","retrain","unlock"]) $(id).hidden = readOnly;
+    if(readOnly) {
+      $("unlock").closest("details").hidden = true;
+      $("retrain").closest("details").hidden = true;
+    }
     state.original=state.data;
+    if (payload.persistence === "local_disk") {
     try { state.experimental=await api("experimental");const option=element("option","Previous experiment · 71.4% inventory recall");option.value="experimental";$("model").append(option); } catch { /* Local experiment may not have been built. */ }
     try { state.optimized=await api("optimized");const option=element("option",`Combined reranking · ${state.optimized.metadata.experiment}`);option.value="optimized";$("model").append(option); } catch { /* Local experiment may not have been built. */ }
     try {
@@ -39,13 +53,15 @@ async function initialize(){
       const m=state.top250.metadata;
       $("precisionComparison").append(element("li",`Priority rerank: ${m.candidate_count} recommendations · ${m.top200}/42 top 200 · ${m.top250}/42 top 250 · ${m.full_matches}/42 full within 20 m`));
     } catch { /* No qualifying local ordering. */ }
-    const meta=state.data.metadata;$("coverage").textContent=`${meta.road_length_km.toFixed(1)} km covered · ${meta.candidate_count} physical hypotheses · ${meta.imagery_usable} with usable aerial contexts`;
-    $("model").value="v7";
+    }
+    const meta=state.data.metadata;$("coverage").textContent=`${meta.road_length_km.toFixed(1)} km covered · ${meta.candidate_count.toLocaleString()} predicted sites · Select a site for details`;
+    $("model").value=meta.default_model || "physical";
     if(meta.imagery_usable<meta.candidate_count){const option=$("model").querySelector('[value="v10"]');option.textContent="V10 · Partial imagery; V7 order retained";}
     $("provenance").append(element("p",meta.scope),element("p",`Terrain coverage: ${meta.terrain_coverage}. ${meta.terrain_features.length} physical features available.`),element("p",meta.vexcel.reason),element("p",meta.imagery.fourth_band),element("p",`Baseline: ${meta.baseline_id}`));
-    await loadReviews(false);initializeMap();renderTraining();render();
-    message(payload.persistence==="unavailable"?"Predictions loaded. Persistent review storage must be configured before saving.":"Sealed baseline ready. Select a point to inspect its evidence and record a review.",payload.persistence==="unavailable");
-    setInterval(refreshTraining,10000);
+    if(payload.persistence === "local_disk") await loadReviews(false);
+    initializeMap();renderTraining();render();
+    message(readOnly ? "View and export predictions. Saving reviews is unavailable on this deployment." : "Select a site on the map or in the list to review it.");
+    if (!readOnly) setInterval(refreshTraining,10000);
   }catch(error){message(error.message,true);$("sites").append(element("p","Route 209 predictions could not be loaded. Refresh after the prediction package is available.","empty"));}
 }
 
